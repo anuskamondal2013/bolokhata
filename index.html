@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>বলোখাতা — মুখে বললেই হিসাব এন্ট্রি</title>
+    <meta
+      name="description"
+      content="বাংলায় মুখে বললেই সাথে সাথে আয়-ব্যয়, জমা-খরচ ও পার্টি হিসাবের লেজার এন্ট্রি হয়ে যায়। সম্পূর্ণ অফলাইন ও ফোনে সুরক্ষিত।"
+    />
+    <meta name="theme-color" content="#9a3412" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="বলোখাতা" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Serif+Bengali:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="masthead">
+        <div class="brand-group">
+          <img class="brand-icon-img" src="./icons/icon-192.png" alt="বলোখাতা" width="46" height="46" />
+          <div>
+            <h1 class="brand-title">বলোখাতা</h1>
+            <p class="brand-subtitle">মুখে বলুন, খাতায় লিখুন • অফলাইন রেডি</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="currency-switch" role="group" aria-label="মুদ্রা নির্বাচন">
+            <button type="button" id="currency-inr" class="currency-btn active" data-currency="INR">₹ রুপি</button>
+            <button type="button" id="currency-bdt" class="currency-btn" data-currency="BDT">৳ টাকা</button>
+          </div>
+
+          <button type="button" id="install-app-btn" class="btn btn-primary btn-sm hidden">
+            <span>↓ অ্যাপ ইনস্টল</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="ios-install-hint" class="inline-notice notice-warm hidden" role="status">
+        <span>আইফোনে অ্যাপ হিসেবে রাখতে Share বাটনে চাপ দিয়ে <strong>“Add to Home Screen”</strong> সিলেক্ট করুন।</span>
+        <button type="button" id="dismiss-ios-hint" class="text-btn">ঠিক আছে</button>
+      </div>
+
+      <main class="ledger-layout">
+        <!-- Voice Input Deck -->
+        <section class="voice-deck" aria-label="ভয়েস এন্ট্রি">
+          <div class="voice-deck-top">
+            <div class="lang-switch" role="group" aria-label="ভয়েস ভাষা">
+              <button type="button" class="lang-btn active" data-lang="bn-IN">বাংলা (ভারত)</button>
+              <button type="button" class="lang-btn" data-lang="bn-BD">বাংলা (বাংলাদেশ)</button>
+              <button type="button" class="lang-btn" data-lang="en-IN">English</button>
+            </div>
+
+            <label class="autosave-toggle">
+              <input type="checkbox" id="autosave-checkbox" />
+              <span>বলার পর স্বয়ংক্রিয় সেভ</span>
+            </label>
+          </div>
+
+          <div class="mic-stage">
+            <div class="mic-ring-wrap">
+              <span class="mic-pulse-ring" aria-hidden="true"></span>
+              <button type="button" id="mic-btn" class="mic-btn" aria-pressed="false" aria-label="ভয়েস এন্ট্রি শুরু করুন">
+                <svg class="mic-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+                  <path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.1A5 5 0 0 0 17 11Z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="mic-copy">
+              <p id="mic-status" class="mic-status">মাইক বাটনে চাপ দিয়ে আপনার হিসাব বলুন</p>
+              <div id="waveform" class="waveform" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p id="voice-support-note" class="mic-hint hidden">
+                এই ব্রাউজারে সরাসরি ভয়েস রেকগনিশন নেই — নিচের ঘরে বাংলা বা ইংরেজিতে লিখেই এন্ট্রি করতে পারবেন।
+              </p>
+            </div>
+          </div>
+
+          <div class="transcript-box">
+            <label for="transcript-input" class="sr-only">ভয়েস ট্রান্সক্রিপ্ট বা লিখিত হিসাব</label>
+            <textarea
+              id="transcript-input"
+              rows="2"
+              maxlength="400"
+              placeholder="উদাহরণ: রহিমকে ৫০০ টাকা দিলাম চাল কেনার জন্য..."
+            ></textarea>
+            <div class="transcript-actions">
+              <button type="button" id="clear-transcript-btn" class="text-btn">মুছুন</button>
+              <button type="button" id="parse-btn" class="btn btn-primary">হিসাব তৈরি করুন</button>
+            </div>
+          </div>
+
+          <div class="example-row" aria-label="উদাহরণ বাক্য">
+            <span class="example-label">চেষ্টা করুন:</span>
+            <button type="button" class="example-chip" data-sample="রহিমকে ৫০০ টাকা দিলাম চাল কেনার জন্য">রহিমকে ৫০০ টাকা দিলাম</button>
+            <button type="button" class="example-chip" data-sample="সুমনের কাছ থেকে ১২০০ টাকা পেলাম">সুমনের কাছ থেকে ১২০০ পেলাম</button>
+            <button type="button" class="example-chip" data-sample="আজ বাজারে সাড়ে তিনশ টাকা খরচ">বাজারে সাড়ে তিনশ খরচ</button>
+            <button type="button" class="example-chip" data-sample="দোকানে আড়াই হাজার টাকা বিক্রি হলো">দোকানে আড়াই হাজার বিক্রি</button>
+          </div>
+
+          <!-- Parsed Review Draft(s) -->
+          <div id="draft-container" class="draft-container hidden" aria-live="polite"></div>
+        </section>
+
+        <!-- Summary Strip -->
+        <section class="summary-strip" aria-label="হিসাবের সারাংশ">
+          <div class="summary-cell">
+            <span class="summary-label">মোট জমা (আয়)</span>
+            <strong id="total-credit" class="summary-value amount-credit">₹০</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="summary-label">মোট খরচ (দেনা)</span>
+            <strong id="total-debit" class="summary-value amount-debit">₹০</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="summary-label">নিট ব্যালেন্স (জের)</span>
+            <strong id="net-balance" class="summary-value">₹০</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="summary-label">মোট এন্ট্রি</span>
+            <strong id="total-count" class="summary-value">০</strong>
+          </div>
+        </section>
+
+        <!-- Ledger Views -->
+        <section class="khata-section" aria-label="লেজার খাতা">
+          <div class="khata-toolbar">
+            <nav class="tab-bar" role="tablist" aria-label="খাতার ভিউ">
+              <button type="button" role="tab" id="tab-ledger" class="tab-btn active" aria-selected="true" data-tab="ledger">দৈনিক খাতা</button>
+              <button type="button" role="tab" id="tab-parties" class="tab-btn" aria-selected="false" data-tab="parties">পার্টি হিসাব</button>
+              <button type="button" role="tab" id="tab-report" class="tab-btn" aria-selected="false" data-tab="report">সারাংশ রিপোর্ট</button>
+            </nav>
+
+            <div class="toolbar-controls">
+              <button type="button" id="manual-add-btn" class="btn btn-outline btn-sm">+ হাতে এন্ট্রি</button>
+              <button type="button" id="backup-btn" class="btn btn-outline btn-sm" title="JSON ব্যাকআপ ডাউনলোড">ব্যাকআপ</button>
+              <button type="button" id="restore-btn" class="btn btn-outline btn-sm" title="ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন">রিস্টোর</button>
+              <input type="file" id="restore-file-input" accept="application/json,.json" class="hidden" />
+              <button type="button" id="export-csv-btn" class="btn btn-outline btn-sm">CSV</button>
+              <button type="button" id="print-btn" class="btn btn-outline btn-sm">প্রিন্ট</button>
+            </div>
+          </div>
+
+          <div id="filter-row" class="filter-row">
+            <input
+              type="search"
+              id="search-input"
+              class="filter-input"
+              placeholder="নাম, বিবরণ বা ক্যাটাগরি খুঁজুন..."
+              aria-label="এন্ট্রি খুঁজুন"
+            />
+            <select id="type-filter" class="filter-select" aria-label="ধরন অনুযায়ী ফিল্টার">
+              <option value="all">সব লেনদেন</option>
+              <option value="credit">শুধু জমা (আয়)</option>
+              <option value="debit">শুধু খরচ (দেনা)</option>
+            </select>
+            <input type="date" id="date-from" class="filter-date" aria-label="শুরুর তারিখ" />
+            <input type="date" id="date-to" class="filter-date" aria-label="শেষ তারিখ" />
+            <button type="button" id="clear-filters-btn" class="text-btn hidden">ফিল্টার সরান</button>
+          </div>
+
+          <div id="active-party-banner" class="party-filter-banner hidden">
+            <span>নির্বাচিত পার্টি: <strong id="active-party-name"></strong></span>
+            <button type="button" id="clear-party-btn" class="text-btn">সব দেখুন</button>
+          </div>
+
+          <!-- Daily Ledger Tab -->
+          <div id="panel-ledger" class="tab-panel" role="tabpanel" aria-labelledby="tab-ledger">
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>তারিখ</th>
+                    <th>বিবরণ ও পার্টি</th>
+                    <th>ক্যাটাগরি</th>
+                    <th class="num-col">জমা (+)</th>
+                    <th class="num-col">খরচ (−)</th>
+                    <th class="num-col">জের</th>
+                    <th class="action-col no-print">কাজ</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-tbody"></tbody>
+              </table>
+            </div>
+            <div id="ledger-empty" class="empty-state">
+              <p class="empty-title" id="empty-title">এখনও কোনো এন্ট্রি নেই</p>
+              <p class="empty-desc" id="empty-desc">উপরের মাইক বাটনে চাপ দিয়ে বলুন — যেমন, “রহিমকে ৫০০ টাকা দিলাম” বা “দোকানে ১২০০ টাকা বিক্রি হলো”। সব হিসাব আপনার ফোনেই নিরাপদে সংরক্ষিত থাকে।</p>
+            </div>
+          </div>
+
+          <!-- Parties Tab -->
+          <div id="panel-parties" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-parties">
+            <div id="parties-list" class="parties-grid"></div>
+            <div id="parties-empty" class="empty-state hidden">
+              <p class="empty-title">কোনো পার্টির হিসাব তৈরি হয়নি</p>
+              <p class="empty-desc">কারও নাম উল্লেখ করে হিসাব বললে এখানে আলাদা করে তাঁর দেনা-পাওনা দেখাবে।</p>
+            </div>
+          </div>
+
+          <!-- Report Tab -->
+          <div id="panel-report" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-report">
+            <div id="report-content" class="report-grid"></div>
+            <div id="report-empty" class="empty-state hidden">
+              <p class="empty-title">রিপোর্টের জন্য পর্যাপ্ত তথ্য নেই</p>
+              <p class="empty-desc">কয়েকটি আয়-ব্যয় এন্ট্রি যোগ করলে এখানে ক্যাটাগরি অনুযায়ী খরচ ও জমার হিসাব দেখাবে।</p>
+            </div>
+          </div>
+        </section>
+
+        <footer class="privacy-footer no-print">
+          <span>সব হিসাব আপনার নিজের ডিভাইসেই সংরক্ষিত থাকে — কোনো অ্যাকাউন্ট বা লগইন লাগে না। নিয়মিত <strong>ব্যাকআপ</strong> নিয়ে রাখুন।</span>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Edit / Manual Entry Modal -->
+    <div id="entry-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="modal-title">এন্ট্রি সম্পাদনা</h2>
+          <button type="button" id="modal-close-btn" class="text-btn" aria-label="বন্ধ করুন">✕</button>
+        </div>
+        <form id="modal-form" class="modal-form">
+          <div class="type-toggle-row">
+            <button type="button" id="modal-type-credit" class="type-pill" data-type="credit">জমা / আয় (+)</button>
+            <button type="button" id="modal-type-debit" class="type-pill active" data-type="debit">খরচ / দেনা (−)</button>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>পরিমাণ</span>
+              <input type="number" id="modal-amount" step="0.01" min="0.01" max="99999999" required />
+            </label>
+            <label class="field">
+              <span>তারিখ</span>
+              <input type="date" id="modal-date" required />
+            </label>
+            <label class="field">
+              <span>পার্টি / নাম</span>
+              <input type="text" id="modal-party" maxlength="80" placeholder="যেমন: রহিম বা বাজার" />
+            </label>
+            <label class="field">
+              <span>ক্যাটাগরি</span>
+              <select id="modal-category"></select>
+            </label>
+          </div>
+          <label class="field">
+            <span>বিবরণ</span>
+            <input type="text" id="modal-description" maxlength="240" required />
+          </label>
+          <div class="modal-footer">
+            <button type="button" id="modal-cancel-btn" class="btn btn-outline">বাতিল</button>
+            <button type="submit" id="modal-save-btn" class="btn btn-primary">সংরক্ষণ করুন</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
